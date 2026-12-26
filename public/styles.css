@@ -799,7 +799,8 @@ details.card > *:last-child { padding-bottom: 14px; }
 .modal.rpt .rep-role { animation: rise .4s ease 1s both; }
 
 /* ================= stats view ================= */
-.st-hero { display: grid; grid-template-columns: 210px repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+#view-profile > * + * { margin-top: 14px; }
+.st-hero { display: grid; grid-template-columns: 210px repeat(4, 1fr); gap: 14px; }
 .st-rate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .st-donut { width: 118px; height: 118px; }
 .st-donut-p { font-family: var(--font-d); font-size: 24px; font-weight: 700; }
