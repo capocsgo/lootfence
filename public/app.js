@@ -87,8 +87,8 @@ function sfx(kind) {
 const beep = () => sfx('done');
 
 /* ================= router ================= */
-const routes = ['city', 'crews', 'vault', 'tools', 'wire', 'rank', 'stats', 'profile'];
-const RENDER = { city: renderCity, crews: renderCrews, vault: renderVault, tools: renderTools, wire: renderWire, rank: renderGlobalRank, stats: renderStats, profile: renderProfilePage };
+const routes = ['city', 'crews', 'vault', 'tools', 'wire', 'rank', 'profile'];
+const RENDER = { city: renderCity, crews: renderCrews, vault: renderVault, tools: renderTools, wire: renderWire, rank: renderGlobalRank, profile: renderProfilePage };
 function route() {
   let r = (location.hash.replace('#/', '') || 'city').split('?')[0];
   if (r === 'run') r = 'city'; // merged: the run lives on the city page now
@@ -322,13 +322,13 @@ function reportModal(d) {
 
 async function renderProfilePage() {
   const v = $('#view-profile');
-  const [xj, rj, lic] = await Promise.all([api('/api/xp'), api('/api/run'), api('/api/license')]);
+  const [xj, lic, sd, prof] = await Promise.all([api('/api/xp'), api('/api/license'), api('/api/stats?days=' + statsRange), api('/api/profile')]);
   const u = state.user || {};
-  const p = state.profile || {};
+  const p = prof && !prof.error ? prof : (state.profile || {});
   const frac = xj.nextAt ? (xj.xp - xj.base) / (xj.nextAt - xj.base) : 1;
   const badgeEarned = (xj.badges || []).filter(b => b.earned).length;
   v.innerHTML = `
-    <div class="view-head"><h2>PROFILE</h2><span class="sub">Your record — rank, badges, every run on file</span></div>
+    <div class="view-head"><h2>PROFILE</h2>${statsSeg()}</div>
 
     <div class="card prof-hero">
       <div class="prof-id">
@@ -356,21 +356,7 @@ async function renderProfilePage() {
       </div>
     </div>
 
-    <div class="rep-stats page">
-      <div><b>${xj.stats.runs}</b><span>runs</span></div>
-      <div><b>${xj.stats.loot}</b><span>loot nodes</span></div>
-      <div><b>${xj.stats.items}</b><span>items</span></div>
-      <div><b>${xj.stats.knockouts}</b><span>downs</span></div>
-      <div><b>${badgeEarned}/${(xj.badges || []).length}</b><span>badges</span></div>
-    </div>
-
-    ${rj.bests && rj.bests.totalRuns ? `<div class="card"><h3>PERSONAL BESTS</h3>
-      <div class="rep-stats page">
-        <div><b>${hhmmss(rj.bests.longest)}</b><span>longest run</span></div>
-        <div><b>${rj.bests.mostLoot}</b><span>best haul</span></div>
-        <div><b>${rj.bests.mostItems}</b><span>most items</span></div>
-        <div><b>×${rj.bests.bestStreak}</b><span>best escape streak</span></div>
-      </div></div>` : ''}
+    ${sd && sd.totals ? statsSections(sd) : `<div class="card"><div class="empty">Stats feed unreachable.</div></div>`}
 
     ${(p.jailYears != null || p.clan || p.realm) ? `<div class="card"><h3>FROM THE SAVE FILE</h3>
       <div class="prof-save">
@@ -383,14 +369,9 @@ async function renderProfilePage() {
 
     <div class="card"><h3>BADGES <span class="dim">${badgeEarned}/${(xj.badges || []).length} earned</span></h3>
       <div class="badge-grid">${(xj.badges || []).slice().sort((a, b) => (b.earned ? 1 : 0) - (a.earned ? 1 : 0)).map(b =>
-        `<div class="pbdg ${b.earned ? 'on' : ''}" title="${esc(b.desc)}"><b>${esc(b.name)}</b><span>${b.earned ? esc(b.desc) : 'locked'}</span></div>`).join('')}</div></div>
+        `<div class="pbdg ${b.earned ? 'on' : ''}" title="${esc(b.desc)}"><b>${esc(b.name)}</b><span>${b.earned ? esc(b.desc) : 'locked'}</span></div>`).join('')}</div></div>`;
 
-    <div class="card"><h3>RUN HISTORY <span class="dim">${(rj.history || []).length} on record</span></h3>
-      <div class="run-list">${(rj.history || []).slice(0, 30).map(r => {
-        const [t, c] = OUTCOME_META[r.outcome] ? [OUTCOME_META[r.outcome][0], OUTCOME_META[r.outcome][1]] : ['RUN', 'var(--txt-dim)'];
-        return `<div class="run-row"><b style="color:${c}">${t}</b><span>${new Date(r.startTs).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-          <span>${hhmmss(r.duration)}</span><span>${r.loot} loot · ${r.items} items · ${r.knockouts} downs</span><b>${r.xpGain != null ? '+' + r.xpGain + ' XP' : ''}</b></div>`;
-      }).join('') || '<div class="empty">No runs yet — go touch the city.</div>'}</div></div>`;
+  v.querySelectorAll('.seg button[data-r]').forEach(b => b.onclick = () => { statsRange = b.dataset.r; renderProfilePage(); });
 
   const ref = $('#prof-ref');
   if (ref) ref.onclick = () => { navigator.clipboard?.writeText(lic.refCode || ''); toast('Referral code copied'); };
@@ -436,20 +417,14 @@ async function renderGlobalRank() {
     <div class="card"><h3>TOP RUNNERS</h3><div class="lb-list">${d.board.map(row).join('') || '<div class="empty">No runners yet — be the first on the board.</div>'}</div></div>`;
 }
 
-/* ================= stats ================= */
+/* ================= stats (merged into profile) ================= */
 let statsRange = 'all';
 const RC = { robber: '#ff3b47', cop: '#7da4ff', citizen: '#5dd39e', prisoner: '#ffc44d' };
 const OC_C = { escaped: 'var(--green)', 'left the bay': 'var(--cyan)', arrested: 'var(--gold)', downed: 'var(--red)', wiped: 'var(--red)', offline: 'var(--txt-dim)' };
 const fmtH = s => { s |= 0; const h = s / 3600 | 0, m = s % 3600 / 60 | 0; return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm ' + (s % 60) + 's'; };
-async function renderStats() {
-  const v = $('#view-stats');
-  const ranges = [['1', 'TODAY'], ['7', '7 DAYS'], ['all', 'ALL TIME']];
-  v.innerHTML = `<div class="view-head"><h2>STATS</h2>
-    <div class="seg">${ranges.map(([k, l]) => `<button data-r="${k}" class="${statsRange === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="card"><div class="empty">Counting bodies…</div></div>`;
-  v.querySelectorAll('.seg a').forEach(a => a.onclick = () => { statsRange = a.dataset.r; renderStats(); });
-  const d = await api('/api/stats?days=' + statsRange);
-  if (!d || !d.totals) { v.innerHTML += `<div class="card"><div class="empty">Stats feed unreachable.</div></div>`; return; }
+const statsSeg = () => `<div class="seg">${[['1', 'TODAY'], ['7', '7 DAYS'], ['all', 'ALL TIME']]
+  .map(([k, l]) => `<button data-r="${k}" class="${statsRange === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+function statsSections(d) {
   const t = d.totals;
   const rate = t.rate == null ? null : t.rate;
   const rC = rate == null ? 'var(--txt-dim)' : rate >= 50 ? 'var(--green)' : 'var(--red)';
@@ -505,9 +480,7 @@ async function renderStats() {
       ${r.role ? `<span class="pill dim">${esc(r.role)}</span>` : ''}
       ${r.xpGain ? `<span class="st-hxp">+${r.xpGain} XP</span>` : ''}</div>`;
   }).join('');
-  v.innerHTML = `<div class="view-head"><h2>STATS</h2>
-      <div class="seg">${ranges.map(([k, l]) => `<button data-r="${k}" class="${statsRange === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="st-hero">
+  return `<div class="st-hero">
       <div class="card st-rate">${donut}<div class="st-rate-sub">${t.survived} of ${t.survived + t.died + t.arrested} decisive runs survived${d.streak > 1 ? ` · <b style="color:var(--green)">${d.streak} in a row</b>` : ''}</div></div>
       ${stat('TOTAL RUNS', t.runs, ocSplit || 'no scored runs')}
       ${stat('AVG RUN', hhmmss(t.avg || 0), 'time in the bay per run')}
@@ -521,8 +494,7 @@ async function renderStats() {
     </div>
     <div class="card"><h3>${ic('flag')} RECENT RUNS</h3><div class="st-strip">${strip}</div>
       <div class="st-days-f">oldest → newest · height = run length · color = outcome</div></div>
-    <div class="card"><h3>${ic('clock')} RUN HISTORY</h3><div class="st-hist">${hist || '<div class="empty">No runs in this range.</div>'}</div></div>`;
-  v.querySelectorAll('.seg a').forEach(a => a.onclick = () => { statsRange = a.dataset.r; renderStats(); });
+    <div class="card"><h3>${ic('clock')} RUN HISTORY <span class="dim">${(d.recent || []).length} in range</span></h3><div class="st-hist">${hist || '<div class="empty">No runs in this range.</div>'}</div></div>`;
 }
 
 /* ================= notifications ================= */
@@ -1002,7 +974,7 @@ function updateRunCard() {
     <div class="kv"><span>Total runs</span><b>${state.runsDone.length}</b></div>
     <div class="kv"><span>Avg run</span><b>${hhmmss(ss.avg)}</b></div>
     <div class="kv"><span>Escape streak</span><b>${(() => { let s = 0; while (s < state.runsDone.length && ['escaped','left the bay'].includes(state.runsDone[s].outcome)) s++; return s; })()}</b></div>
-    <div class="kv"><span>Full record</span><b><a href="#/stats" style="color:var(--cyan)">Stats tab →</a></b></div>`;
+    <div class="kv"><span>Full record</span><b><a href="#/profile" style="color:var(--cyan)">Profile →</a></b></div>`;
 
   const hist = $('#run-hist');
   if (hist) {

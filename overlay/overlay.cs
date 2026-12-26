@@ -257,6 +257,14 @@ static class Program {
       bool proLock = data != null && data.ContainsKey("upgrade") && data["upgrade"] is bool && (bool)data["upgrade"];
       var lastRun = data != null && data.ContainsKey("lastRun") ? data["lastRun"] as Dictionary<string, object> : null;
       var xpDat = data != null && data.ContainsKey("xp") ? data["xp"] as Dictionary<string, object> : null;
+      var st = data != null && data.ContainsKey("stats") ? data["stats"] as Dictionary<string, object> : null;
+      var rmD = data != null && data.ContainsKey("roleMs") ? data["roleMs"] as Dictionary<string, object> : null;
+      bool actRun = data != null && data["active"] is bool && (bool)data["active"];
+      long roleSnc = data != null && data.ContainsKey("roleSince") ? Num(data["roleSince"]) : 0;
+      long hotMs = rmD != null && rmD.ContainsKey("robber") ? Num(rmD["robber"]) : 0;
+      if (actRun && Str(data["role"]) == "robber" && roleSnc > 0)
+        hotMs += DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - roleSnc;
+      bool showHot = actRun && hotMs > 15000;
       var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
       var sf = new StringFormat { FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap };
       var sfr = new StringFormat { FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap, Alignment = StringAlignment.Far };
@@ -271,7 +279,7 @@ static class Program {
             var t = (Dictionary<string, object>)o;
             w = Math.Max(w, 116 + (int)g.MeasureString(Str(t["text"]), fBody, 999, sf).Width + 46);
           }
-          ch = proLock ? 116 : (124 + (lastRun != null ? 16 : 0) + (lines.Length > 0 ? 16 + lines.Length * 20 + 4 : 6));
+          ch = proLock ? 116 : (124 + (showHot ? 18 : 0) + (lastRun != null ? 16 : 0) + (lines.Length > 0 ? 16 + lines.Length * 20 + 4 : 6));
           h += ch + (tmrs.Length > 0 ? 8 : 0);
         }
         if (single) { w = Math.Max(w, 420); h += 118; }
@@ -341,10 +349,18 @@ static class Program {
             }
             // rank — lifetime street cred, straight from xp.json
             var xpD = xpDat;
-            if (xpD != null && Str(xpD["rank"]).Length > 0)
+            if (xpD != null && Str(xpD["rank"]).Length > 0) {
               RankPill(g, px, y + 27, Str(xpD["rank"]).ToUpper(), fTag, Gold, sf);
+              px += g.MeasureString(Str(xpD["rank"]).ToUpper(), fTag, 999, sf).Width + 18;
+            }
+            // survival rate pill — green when you're ahead, red when the bay is winning
+            if (st != null && st["rate"] != null) {
+              long rt = Num(st["rate"]);
+              string rtTxt = rt + "% SURV";
+              Pill(g, px, y + 27, rtTxt, fTag, rt >= 50 ? Green : Red, sf);
+              px += g.MeasureString(rtTxt, fTag, 999, sf).Width + 18;
+            }
             // survival record — runs, rate, streak (more useful than loot/item counts)
-            var st = data != null && data.ContainsKey("stats") ? data["stats"] as Dictionary<string, object> : null;
             string statTxt = "";
             if (st != null && Num(st["runs"]) > 0) {
               statTxt = Num(st["runs"]) + " runs · " + (st["rate"] == null ? "—" : Num(st["rate"]) + "%") + " survived";
@@ -356,6 +372,21 @@ static class Program {
                   + (statTxt.Length > 0 ? "  ·  " + statTxt : "")));
             using (var b = new SolidBrush(Dim)) g.DrawString(sub, fBody, b, 17, y + 48, sf);
             int cy = y + 64;
+
+            // hot/clean split — red fill = time carrying heat, rest is clean
+            if (showHot) {
+              long totMs = Math.Max(1, now - Num(data["startedAt"]));
+              float hf = Math.Min(1f, (float)hotMs / totMs);
+              string hotT = "HOT " + Clock(hotMs), clT = "CLEAN " + Clock(Math.Max(0, totMs - hotMs));
+              using (var b = new SolidBrush(Color.FromArgb(210, Red))) g.DrawString(hotT, fTag, b, 17, cy - 4, sf);
+              using (var b = new SolidBrush(Color.FromArgb(160, Dim)))
+                g.DrawString(clT, fTag, b, w - 17 - g.MeasureString(clT, fTag, 999, sf).Width, cy - 4, sf);
+              using (var path = Round(17, cy + 9, w - 34, 5, 2.5f))
+                using (var b = new SolidBrush(Color.FromArgb(40, 255, 255, 255))) g.FillPath(b, path);
+              using (var path = Round(17, cy + 9, Math.Max(4, (w - 34) * hf), 5, 2.5f))
+                using (var b = new SolidBrush(Color.FromArgb(220, Red))) g.FillPath(b, path);
+              cy += 18;
+            }
 
             // rank progress — XP bar + count toward next rank
             if (xpD != null) {
@@ -376,6 +407,9 @@ static class Program {
             if (sh != null) ctx.Add(Str(sh["region"]) + " " + Str(sh["kind"]) + "-" + Str(sh["index"]));
             long pl = data == null || !data.ContainsKey("players") ? 0 : Num(data["players"]);
             if (pl > 0) ctx.Add(pl.ToString("n0") + " in city");
+            var td = st != null && st.ContainsKey("today") ? st["today"] as Dictionary<string, object> : null;
+            if (td != null && Num(td["runs"]) > 0)
+              ctx.Add(Num(td["runs"]) + " run" + (Num(td["runs"]) == 1 ? "" : "s") + " today · " + Clock(Num(td["sec"]) * 1000));
             if (ctx.Count > 0) {
               using (var b = new SolidBrush(Color.FromArgb(120, Faint))) g.DrawString(string.Join("   ·   ", ctx), fTag, b, 17, cy, sf);
               cy += 16;
