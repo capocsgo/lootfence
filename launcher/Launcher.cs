@@ -39,24 +39,34 @@ static class Program {
 
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int access, bool inherit, int pid);
-  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hWnd);
+  [DllImport("user32.dll")] static extern void SwitchToThisWindow(IntPtr hWnd, bool fUnknown);
+  [DllImport("user32.dll")] static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
   static void FocusExisting() {
     try {
-      string pidFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "LOOTFENCE", "app.pid");
-      if (!File.Exists(pidFile)) return;
-      int pid = int.Parse(File.ReadAllText(pidFile).Trim());
-      IntPtr h = OpenProcess(0x1000 /*QUERY_LIMITED_INFORMATION*/, false, pid);
-      if (h == IntPtr.Zero) return;
-      // find the main window handle via the process
-      var p = Process.GetProcessById(pid);
-      CloseHandle(h);
-      if (p != null && p.MainWindowHandle != IntPtr.Zero) {
-        ShowWindow(p.MainWindowHandle, 9 /*SW_RESTORE*/);
-        SetForegroundWindow(p.MainWindowHandle);
+      string dir = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LOOTFENCE");
+      IntPtr h = IntPtr.Zero;
+      // exact handle — survives the window being hidden to tray (MainWindowHandle is 0 then)
+      string hwndFile = Path.Combine(dir, "app.hwnd");
+      if (File.Exists(hwndFile)) {
+        long v; if (long.TryParse(File.ReadAllText(hwndFile).Trim(), out v)) h = new IntPtr(v);
       }
+      if (h == IntPtr.Zero) {
+        string pidFile = Path.Combine(dir, "app.pid");
+        if (!File.Exists(pidFile)) return;
+        var p = Process.GetProcessById(int.Parse(File.ReadAllText(pidFile).Trim()));
+        if (p != null) h = p.MainWindowHandle;
+      }
+      if (h == IntPtr.Zero) return;
+      ShowWindow(h, 5 /*SW_SHOW*/);                 // un-hide if tucked to tray
+      if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
+      // a process spawned in the background has no right to steal foreground —
+      // a benign F24 key event grants it (nothing binds F24)
+      keybd_event(0x87, 0, 0, UIntPtr.Zero);
+      keybd_event(0x87, 0, 2 /*KEYEVENTF_KEYUP*/, UIntPtr.Zero);
+      SwitchToThisWindow(h, true);
+      SetForegroundWindow(h);
     } catch { }
   }
 }
@@ -99,6 +109,10 @@ class LootFence : Form {
 
     // record pid for single-instance focus
     try { File.WriteAllText(Path.Combine(stateDir, "app.pid"), Process.GetCurrentProcess().Id.ToString()); } catch { }
+    // and the exact window handle — MainWindowHandle goes to 0 when hidden to tray
+    Shown += (s, e) => {
+      try { File.WriteAllText(Path.Combine(stateDir, "app.hwnd"), Handle.ToInt64().ToString()); } catch { }
+    };
 
     Load += (s, e) => StartAll();
     FormClosing += (s, e) => {
