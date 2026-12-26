@@ -799,3 +799,40 @@ details.card > *:last-child { padding-bottom: 14px; }
 @keyframes commpop { 0% { opacity: 0; transform: scale(.4) } 100% { opacity: 1; transform: scale(1) } }
 .modal.rpt .rep-badge { animation: rise .45s ease var(--d, 1.2s) both; }
 .modal.rpt .rep-role { animation: rise .4s ease 1s both; }
+
+/* ================= stats view ================= */
+.st-hero { display: grid; grid-template-columns: 210px repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.st-rate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.st-donut { width: 118px; height: 118px; }
+.st-donut-p { font-family: var(--font-d); font-size: 24px; font-weight: 700; }
+.st-donut-l { font-size: 8.5px; letter-spacing: .14em; fill: var(--txt-faint); font-weight: 600; }
+.st-rate-sub { font-size: 11px; color: var(--txt-faint); text-align: center; line-height: 1.4; }
+.st-card { display: flex; flex-direction: column; justify-content: center; }
+.st-lbl { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--txt-faint); margin-bottom: 8px; }
+.st-val { font-family: var(--font-d); font-size: 30px; font-weight: 700; line-height: 1; }
+.st-foot { margin-top: 8px; font-size: 11px; color: var(--txt-faint); display: flex; flex-wrap: wrap; gap: 8px; }
+.st-dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; }
+.st-tbar { display: flex; height: 14px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.05); margin-bottom: 14px; }
+.st-tbar i { display: block; height: 100%; }
+.st-roles { display: flex; flex-direction: column; gap: 8px; }
+.st-rrow { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.st-rname { text-transform: capitalize; color: var(--txt); flex: 1; }
+.st-rtime { font-family: var(--font-m); color: var(--txt-dim); }
+.st-rpct { font-family: var(--font-m); color: var(--txt-faint); width: 42px; text-align: right; }
+.st-days { display: flex; align-items: flex-end; gap: 10px; height: 130px; padding-top: 8px; }
+.st-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.st-col-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.st-col-fill { width: 100%; border-radius: 5px 5px 0 0; overflow: hidden; display: flex; flex-direction: column-reverse; background: rgba(255,255,255,.04); }
+.st-col-fill i { display: block; width: 100%; }
+.st-col-l { font-size: 9.5px; font-weight: 700; letter-spacing: .1em; color: var(--txt-faint); }
+.st-days-f { margin-top: 10px; font-size: 10.5px; color: var(--txt-faint); letter-spacing: .04em; }
+.st-strip { display: flex; align-items: flex-end; gap: 3px; height: 90px; }
+.st-strip i { flex: 1; min-width: 4px; border-radius: 3px 3px 0 0; opacity: .9; }
+.st-hist { display: flex; flex-direction: column; }
+.st-hrow { display: flex; align-items: center; gap: 14px; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.st-hrow:last-child { border: 0; }
+.st-hrow .oc { font-family: var(--font-d); font-weight: 700; text-transform: uppercase; font-size: 12px; width: 96px; flex-shrink: 0; }
+.st-hdate { color: var(--txt-faint); font-size: 12px; }
+.st-hdur { font-family: var(--font-m); color: var(--txt); flex: 1; }
+.st-hxp { font-family: var(--font-m); font-size: 12px; color: var(--gold); }
+@media (max-width: 1100px) { .st-hero { grid-template-columns: repeat(2, 1fr); } .st-rate { grid-column: 1 / -1; } }

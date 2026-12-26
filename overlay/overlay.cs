@@ -343,9 +343,17 @@ static class Program {
             var xpD = xpDat;
             if (xpD != null && Str(xpD["rank"]).Length > 0)
               RankPill(g, px, y + 27, Str(xpD["rank"]).ToUpper(), fTag, Gold, sf);
+            // survival record — runs, rate, streak (more useful than loot/item counts)
+            var st = data != null && data.ContainsKey("stats") ? data["stats"] as Dictionary<string, object> : null;
+            string statTxt = "";
+            if (st != null && Num(st["runs"]) > 0) {
+              statTxt = Num(st["runs"]) + " runs · " + (st["rate"] == null ? "—" : Num(st["rate"]) + "%") + " survived";
+              if (Num(st["streak"]) > 1) statTxt += " · " + Num(st["streak"]) + " streak";
+            }
             string sub = act
-              ? Str(data["loot"]) + " loot   ·   " + Str(data["items"]) + " items   ·   " + Str(data["downs"]) + " downs"
-              : (data == null ? "connecting…" : ("roaming" + (Str(data["held"]).Length > 0 ? " · holding " + Str(data["held"]) : "")));
+              ? (statTxt.Length > 0 ? statTxt : "fresh record — no runs yet")
+              : (data == null ? "connecting…" : ("roaming" + (Str(data["held"]).Length > 0 ? " · holding " + Str(data["held"]) : "")
+                  + (statTxt.Length > 0 ? "  ·  " + statTxt : "")));
             using (var b = new SolidBrush(Dim)) g.DrawString(sub, fBody, b, 17, y + 48, sf);
             int cy = y + 64;
 
