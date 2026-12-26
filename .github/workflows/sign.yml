@@ -19,29 +19,20 @@ jobs:
 
       - name: Compile LOOTFENCE.exe (WebView2 shell)
         shell: pwsh
-        run: |
-          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /codepage:65001 `
-            /out:out\LOOTFENCE.exe /win32icon:overlay\icon.ico `
-            /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Net.Http.dll,`
-            launcher\lib\Microsoft.Web.WebView2.Core.dll,`
-            launcher\lib\Microsoft.Web.WebView2.WinForms.dll `
-            launcher\Launcher.cs
+        run: >-
+          New-Item -ItemType Directory -Force out | Out-Null;
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /codepage:65001 /out:out\LOOTFENCE.exe /win32icon:overlay\icon.ico /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Net.Http.dll,launcher\lib\Microsoft.Web.WebView2.Core.dll,launcher\lib\Microsoft.Web.WebView2.WinForms.dll launcher\Launcher.cs;
           if ($LASTEXITCODE -ne 0) { throw "launcher compile failed" }
 
       - name: Compile lootfence-overlay.exe (in-game HUD)
         shell: pwsh
-        run: |
-          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /codepage:65001 `
-            /out:out\lootfence-overlay.exe /win32icon:overlay\icon.ico `
-            /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Web.Extensions.dll `
-            overlay\overlay.cs
+        run: >-
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /codepage:65001 /out:out\lootfence-overlay.exe /win32icon:overlay\icon.ico /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Web.Extensions.dll overlay\overlay.cs;
           if ($LASTEXITCODE -ne 0) { throw "overlay compile failed" }
 
       - name: Package unsigned binaries
         shell: pwsh
-        run: |
-          Compress-Archive -Path out\LOOTFENCE.exe, out\lootfence-overlay.exe `
-            -DestinationPath lootfence-binaries.zip -Force
+        run: Compress-Archive -Path out\LOOTFENCE.exe, out\lootfence-overlay.exe -DestinationPath lootfence-binaries.zip -Force
 
       - name: Upload unsigned artifact
         id: upload-unsigned
