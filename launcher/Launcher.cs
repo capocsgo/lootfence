@@ -214,6 +214,7 @@ class LootFence : Form {
     try { if (overlayProc != null && !overlayProc.HasExited) overlayProc.Kill(); } catch { }
     try { if (nodeProc != null && !nodeProc.HasExited) nodeProc.Kill(); } catch { }
     try { File.Delete(Path.Combine(stateDir, "app.pid")); } catch { }
+    try { File.Delete(Path.Combine(stateDir, "app.hwnd")); } catch { }
     tray.Visible = false;
     Application.Exit();
   }

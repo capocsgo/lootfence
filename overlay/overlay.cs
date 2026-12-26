@@ -47,6 +47,13 @@ static class Program {
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint key);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern void SwitchToThisWindow(IntPtr h, bool f);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
     [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
     [DllImport("user32.dll")] static extern bool UpdateLayeredWindow(IntPtr h, IntPtr dstdc, ref POINT pos, ref SIZE size, IntPtr srcdc, ref POINT src, int key, ref BLENDFUNCTION bf, uint flags);
@@ -125,7 +132,7 @@ static class Program {
       };
       tray.ContextMenuStrip.Items.Add("Click-through  (F8)", null, (s, e) => ToggleClick());
       tray.ContextMenuStrip.Items.Add("Hide / show  (F9)", null, (s, e) => { Visible = !Visible; });
-      tray.ContextMenuStrip.Items.Add("Open app  (F10)", null, (s, e) => OpenApp());
+      tray.ContextMenuStrip.Items.Add("App window  (F10)", null, (s, e) => ToggleApp());
       tray.ContextMenuStrip.Items.Add(new ToolStripSeparator());
       tray.ContextMenuStrip.Items.Add("Exit", null, (s, e) => Close());
       tray.DoubleClick += (s, e) => ToggleClick();
@@ -143,9 +150,31 @@ static class Program {
 
     string hudNote; long noteUntil;
     void Note(string s) { hudNote = s; noteUntil = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 2600; }
-    // F10 — raise the full app. The launcher is single-instance, so re-starting
-    // it just focuses the window that is already open; browser is the fallback.
-    void OpenApp() {
+    // F10 — toggle the full app window in-game: visible → hide to tray,
+    // hidden → show + focus directly, not running → launch it.
+    static IntPtr AppHwnd() {
+      try {
+        string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LOOTFENCE", "app.hwnd");
+        if (File.Exists(f)) { long v; if (long.TryParse(File.ReadAllText(f).Trim(), out v)) return new IntPtr(v); }
+      } catch { }
+      return IntPtr.Zero;
+    }
+    void ToggleApp() {
+      IntPtr h = AppHwnd();
+      if (h != IntPtr.Zero && !IsWindow(h)) h = IntPtr.Zero; // stale — app quit, hwnd file outlives it
+      if (h != IntPtr.Zero) {
+        if (IsWindowVisible(h)) { ShowWindow(h, 0 /*SW_HIDE*/); Note("LOOTFENCE HIDDEN"); return; }
+        ShowWindow(h, 5 /*SW_SHOW*/);
+        if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
+        // no foreground rights as a background app — a benign F24 key grants them
+        keybd_event(0x87, 0, 0, UIntPtr.Zero);
+        keybd_event(0x87, 0, 2 /*KEYEVENTF_KEYUP*/, UIntPtr.Zero);
+        SwitchToThisWindow(h, true);
+        SetForegroundWindow(h);
+        Note("LOOTFENCE SHOWN");
+        return;
+      }
+      // not running — launch it (single-instance self-focuses once up)
       try {
         string exe = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "LOOTFENCE.exe"));
         if (File.Exists(exe)) { System.Diagnostics.Process.Start(exe); Note("OPENING LOOTFENCE"); return; }
@@ -568,7 +597,7 @@ static class Program {
       if (m.Msg == WM_HOTKEY) {
         if (m.WParam.ToInt32() == 1) ToggleClick();
         if (m.WParam.ToInt32() == 2) Visible = !Visible;
-        if (m.WParam.ToInt32() == 3) OpenApp();
+        if (m.WParam.ToInt32() == 3) ToggleApp();
       } else if (m.Msg == 0x84 && !clickThrough) { // WM_NCHITTEST — whole surface drags
         base.WndProc(ref m);
         if (m.Result.ToInt32() == 1) m.Result = new IntPtr(2);
