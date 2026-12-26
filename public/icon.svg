@@ -1,40 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- LOOTFENCE mark — flat angular balaclava, neon visor -->
+  <!-- LOOTFENCE mark — balaclava with cold criminal eyes -->
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0e141d"/><stop offset="1" stop-color="#07090d"/>
+    </linearGradient>
+    <radialGradient id="iris" cx="42%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#8fa3ad"/>
+      <stop offset="55%" stop-color="#4c5f68"/>
+      <stop offset="100%" stop-color="#232f35"/>
+    </radialGradient>
+    <linearGradient id="maskShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".45"/>
     </linearGradient>
   </defs>
 
   <!-- tile -->
   <rect width="512" height="512" rx="112" fill="url(#tile)"/>
   <rect x="13" y="13" width="486" height="486" rx="100" fill="none" stroke="#1b2634" stroke-width="2"/>
-
-  <!-- cyber corner ticks -->
   <g stroke="#22303f" stroke-width="6" stroke-linecap="round">
     <path d="M84 84 h34"/><path d="M84 84 v34"/>
     <path d="M428 428 h-34"/><path d="M428 428 v-34"/>
   </g>
 
-  <!-- hood — faceted flat polygon -->
-  <path d="M256 84 L358 132 L380 246 L348 350 L300 406 L256 428 L212 406 L164 350 L132 246 L154 132 Z" fill="#d92636"/>
-  <!-- flat facet: right side darker -->
-  <path d="M256 84 L358 132 L380 246 L348 350 L300 406 L256 428 Z" fill="#a91522"/>
-  <!-- flat facet: crown highlight -->
-  <path d="M154 132 L256 84 L358 132 L346 168 L256 128 L166 168 Z" fill="#ef3d4d"/>
-  <!-- jaw facet -->
-  <path d="M164 350 L212 406 L256 428 L256 386 L202 344 Z" fill="#8f121e"/>
+  <!-- balaclava -->
+  <path d="M256 74 C162 74 112 142 112 232 C112 306 144 376 196 414 C224 434 256 444 256 444 C256 444 288 434 316 414 C368 376 400 306 400 232 C400 142 350 74 256 74 Z" fill="#261d22"/>
+  <!-- knit shading -->
+  <path d="M256 74 C162 74 112 142 112 232 C112 306 144 376 196 414 C224 434 256 444 256 444 L256 74 Z" fill="#2f262c"/>
+  <path d="M256 74 C162 74 112 142 112 232 C112 306 144 376 196 414 C224 434 256 444 256 444 C256 444 288 434 316 414 C368 376 400 306 400 232 C400 142 350 74 256 74 Z" fill="url(#maskShade)"/>
+  <!-- crown catchlight -->
+  <path d="M164 122 Q206 88 256 84 Q306 88 348 122 Q300 104 256 104 Q212 104 164 122 Z" fill="#453640"/>
+  <!-- rib hint under brim -->
+  <path d="M132 178 Q256 148 380 178 L380 196 Q256 166 132 196 Z" fill="#1d151a"/>
+  <!-- chin shadow -->
+  <path d="M196 414 C224 434 256 444 256 444 C256 444 288 434 316 414 Q256 392 196 414 Z" fill="#1a1419"/>
 
-  <!-- visor — single angled neon slit -->
-  <path d="M168 224 L346 206 L356 240 L176 260 Z" fill="#0a0f16"/>
-  <path d="M176 230 L340 214 L344 226 L180 243 Z" fill="#4df0a8"/>
-  <!-- visor glow line -->
-  <rect x="180" y="250" width="158" height="4" fill="#4df0a8" opacity=".35"/>
+  <!-- eye openings — angry slant, inner corners pressed down -->
+  <path d="M142 234 Q160 206 208 204 Q238 204 246 222 Q240 252 200 258 Q156 258 142 234 Z" fill="#0b0d12"/>
+  <path d="M370 234 Q352 206 304 204 Q274 204 266 222 Q272 252 312 258 Q356 258 370 234 Z" fill="#0b0d12"/>
+  <!-- heavy brow ridge — knit pressing down over the eyes -->
+  <path d="M134 222 Q164 188 216 190 Q244 193 250 208 L246 216 Q216 198 172 206 Q146 212 134 222 Z" fill="#10151c"/>
+  <path d="M378 222 Q348 188 296 190 Q268 193 262 208 L266 216 Q296 198 340 206 Q366 212 378 222 Z" fill="#10151c"/>
 
-  <!-- chin vent -->
-  <path d="M222 346 L290 346 L284 360 L228 360 Z" fill="#0a0f16"/>
-  <rect x="232" y="349" width="8" height="8" fill="#4df0a8" opacity=".55"/>
-  <rect x="246" y="349" width="8" height="8" fill="#4df0a8" opacity=".55"/>
-  <rect x="260" y="349" width="8" height="8" fill="#4df0a8" opacity=".55"/>
-  <rect x="274" y="349" width="8" height="8" fill="#4df0a8" opacity=".55"/>
+  <!-- left eye — hooded squint, iris pushed high (Kubrick stare) -->
+  <g>
+    <path d="M152 232 Q164 216 200 214 Q228 214 232 230 Q228 246 198 250 Q164 250 152 232 Z" fill="#cfc7b8"/>
+    <circle cx="196" cy="226" r="15" fill="url(#iris)"/>
+    <circle cx="196" cy="226" r="15" fill="none" stroke="#141a1d" stroke-width="2.4"/>
+    <circle cx="196" cy="226" r="6.5" fill="#07090b"/>
+    <circle cx="191" cy="220.5" r="2.6" fill="#fff" opacity=".95"/>
+    <!-- lid closing over the top of the iris -->
+    <path d="M150 230 Q164 208 202 206 Q230 208 236 226 L234 232 Q216 216 192 218 Q162 220 152 236 Z" fill="#0a0c10"/>
+    <!-- bloodshot lower rim -->
+    <path d="M158 242 Q180 252 206 250 Q224 248 230 240 Q222 254 194 254 Q166 252 158 242 Z" fill="#8f4a3c" opacity=".55"/>
+  </g>
+  <!-- right eye -->
+  <g>
+    <path d="M360 232 Q348 216 312 214 Q284 214 280 230 Q284 246 314 250 Q348 250 360 232 Z" fill="#cfc7b8"/>
+    <circle cx="316" cy="226" r="15" fill="url(#iris)"/>
+    <circle cx="316" cy="226" r="15" fill="none" stroke="#141a1d" stroke-width="2.4"/>
+    <circle cx="316" cy="226" r="6.5" fill="#07090b"/>
+    <circle cx="311" cy="220.5" r="2.6" fill="#fff" opacity=".95"/>
+    <path d="M362 230 Q348 208 310 206 Q282 208 276 226 L278 232 Q296 216 320 218 Q350 220 360 236 Z" fill="#0a0c10"/>
+    <path d="M354 242 Q332 252 306 250 Q288 248 282 240 Q290 254 318 254 Q346 252 354 242 Z" fill="#8f4a3c" opacity=".55"/>
+  </g>
+
+  <!-- mouth seam -->
+  <path d="M206 340 Q256 330 306 340 L300 352 Q256 344 212 352 Z" fill="#10141a"/>
 </svg>
