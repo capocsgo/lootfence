@@ -550,6 +550,9 @@ const itemName = code => { const i = state.itemMap[code]; return i ? esc(i.name)
 const humanize = s => {
   const i = state.itemMap[s];
   if (i) return esc(i.name);
+  const tr = String(s).match(/TableEntryReference\((\d+)\s+([^)]*)\)/); // raw localization refs from the game log
+  if (tr) s = (tr[2] || tr[1]).replace(/\bName\b/, '');
+  else s = String(s).split('(')[0];
   return esc(String(s)
     .replace(/^hint_targetname_/, '')            // in-game "hint" markers
     .replace(/^(car|vehicle|use|open|inter)_/, '').replace(/_name$/, '')

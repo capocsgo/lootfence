@@ -178,6 +178,7 @@ static class Program {
     }
     static string Ts(long t) { return new DateTime(1970, 1, 1).AddMilliseconds(t).ToLocalTime().ToString("HH:mm"); }
     static string Str(object o) { return o == null ? "" : o.ToString(); }
+    static string Trunc(string s, int n) { return s.Length <= n ? s : s.Substring(0, n - 1) + "…"; }
     static long Num(object o) {
       if (o is double) return (long)(double)o;
       if (o is decimal) return (long)(decimal)o;
@@ -277,8 +278,9 @@ static class Program {
         if (!timersOnly) {
           foreach (var o in lines) {
             var t = (Dictionary<string, object>)o;
-            w = Math.Max(w, 116 + (int)g.MeasureString(Str(t["text"]), fBody, 999, sf).Width + 46);
+            w = Math.Max(w, 116 + (int)g.MeasureString(Trunc(Str(t["text"]), 58), fBody, 999, sf).Width + 46);
           }
+          w = Math.Min(w, 620); // hard cap — one garbage log line must never stretch the card across the screen
           ch = proLock ? 116 : (124 + (showHot ? 18 : 0) + (lastRun != null ? 16 : 0) + (lines.Length > 0 ? 16 + lines.Length * 20 + 4 : 6));
           h += ch + (tmrs.Length > 0 ? 8 : 0);
         }
@@ -446,7 +448,7 @@ static class Program {
                 if (fresh) using (var path = Round(12, ly - 2, w - 28, 20, 6))
                   using (var b = new SolidBrush(Color.FromArgb(26, TagColor(ty)))) g.FillPath(b, path);
                 using (var b = new SolidBrush(TagColor(ty))) g.DrawString(TagOf(ty), fTag, b, 17, ly + 3, sf);
-                using (var b = new SolidBrush(fresh ? Txt : Color.FromArgb(225, Txt))) g.DrawString(Str(t["text"]), fBody, b, 58, ly, sf);
+                using (var b = new SolidBrush(fresh ? Txt : Color.FromArgb(225, Txt))) g.DrawString(Trunc(Str(t["text"]), 58), fBody, b, 58, ly, sf);
                 using (var b = new SolidBrush(Color.FromArgb(90, Faint))) g.DrawString(Ts(Num(t["t"])), fTag, b, w - 22, ly + 3, sfr);
                 ly += 20;
               }
