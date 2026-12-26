@@ -20,7 +20,7 @@ jobs:
       - name: Compile LOOTFENCE.exe (WebView2 shell)
         shell: pwsh
         run: |
-          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe `
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /codepage:65001 `
             /out:out\LOOTFENCE.exe /win32icon:overlay\icon.ico `
             /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Net.Http.dll,`
             launcher\lib\Microsoft.Web.WebView2.Core.dll,`
@@ -31,7 +31,7 @@ jobs:
       - name: Compile lootfence-overlay.exe (in-game HUD)
         shell: pwsh
         run: |
-          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe `
+          & C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /codepage:65001 `
             /out:out\lootfence-overlay.exe /win32icon:overlay\icon.ico `
             /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Web.Extensions.dll `
             overlay\overlay.cs
