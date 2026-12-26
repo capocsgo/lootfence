@@ -52,6 +52,7 @@ static class Program {
     [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern void SwitchToThisWindow(IntPtr h, bool f);
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
@@ -159,16 +160,30 @@ static class Program {
       } catch { }
       return IntPtr.Zero;
     }
+    IntPtr prevFg = IntPtr.Zero; // window that had focus before we showed the app
+    static void GrantForeground() { // benign F24 grants a background app foreground rights
+      keybd_event(0x87, 0, 0, UIntPtr.Zero);
+      keybd_event(0x87, 0, 2 /*KEYEVENTF_KEYUP*/, UIntPtr.Zero);
+    }
     void ToggleApp() {
       IntPtr h = AppHwnd();
       if (h != IntPtr.Zero && !IsWindow(h)) h = IntPtr.Zero; // stale — app quit, hwnd file outlives it
       if (h == IntPtr.Zero) { Note("APP NOT RUNNING"); return; }
-      if (IsWindowVisible(h)) { ShowWindow(h, 0 /*SW_HIDE*/); Note("LOOTFENCE HIDDEN"); return; }
+      if (IsWindowVisible(h)) {
+        ShowWindow(h, 0 /*SW_HIDE*/);
+        if (prevFg != IntPtr.Zero && IsWindow(prevFg)) { // hand focus straight back to the game
+          GrantForeground();
+          SetForegroundWindow(prevFg);
+        }
+        prevFg = IntPtr.Zero;
+        Note("LOOTFENCE HIDDEN");
+        return;
+      }
+      prevFg = GetForegroundWindow(); // remember the game so hiding can refocus it
+      if (prevFg == h) prevFg = IntPtr.Zero;
       ShowWindow(h, 5 /*SW_SHOW*/);
       if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
-      // no foreground rights as a background app — a benign F24 key grants them
-      keybd_event(0x87, 0, 0, UIntPtr.Zero);
-      keybd_event(0x87, 0, 2 /*KEYEVENTF_KEYUP*/, UIntPtr.Zero);
+      GrantForeground();
       SwitchToThisWindow(h, true);
       SetForegroundWindow(h);
       Note("LOOTFENCE SHOWN");
