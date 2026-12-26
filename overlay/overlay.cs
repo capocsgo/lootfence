@@ -323,7 +323,14 @@ static class Program {
             w = Math.Max(w, 116 + (int)g.MeasureString(Trunc(Str(t["text"]), 58), fBody, 999, sf).Width + 46);
           }
           w = Math.Min(w, 620); // hard cap — one garbage log line must never stretch the card across the screen
-          ch = proLock ? 116 : (124 + (showHot ? 18 : 0) + (lastRun != null ? 16 : 0) + (lines.Length > 0 ? 16 + lines.Length * 20 + 4 : 6));
+          // does the intel line have anything to say?
+          var shX = data != null && data.ContainsKey("shard") ? data["shard"] as Dictionary<string, object> : null;
+          var tdX = st != null && st.ContainsKey("today") ? st["today"] as Dictionary<string, object> : null;
+          bool ctxAny = shX != null || (data != null && Num(data["players"]) > 0) || (tdX != null && Num(tdX["runs"]) > 0);
+          // card height = head zone (68) + footer (20) + whatever sections are on
+          ch = proLock ? 116
+             : 88 + (xpDat != null ? 24 : 0) + (showHot ? 20 : 0) + (ctxAny ? 18 : 0)
+             + (lastRun != null ? 18 : 0) + (lines.Length > 0 ? 16 + lines.Length * 21 : 0);
           h += ch + (tmrs.Length > 0 ? 8 : 0);
         }
         if (single) { w = Math.Max(w, 420); h += 118; }
@@ -376,6 +383,17 @@ static class Program {
             using (var b = new SolidBrush(Sub)) g.DrawString("L O O T F E N C E", fTiny, b, 18, y + 9, sf);
             using (var b = new SolidBrush(live ? Green : Dim)) { g.FillEllipse(b, w - 24, y + 10, 8, 8);
               if (live) { using (var p = new Pen(Color.FromArgb(60, Green))) g.DrawEllipse(p, w - 27, y + 7, 14, 14); } }
+            // survival donut — owns the top-right corner beside the live dot
+            if (st != null && st["rate"] != null) {
+              long rt = Num(st["rate"]);
+              Color rc = rt >= 50 ? Green : Red;
+              float dx = w - 62, dy = y + 8;
+              using (var b = new SolidBrush(Color.FromArgb(42, 255, 255, 255))) g.FillEllipse(b, dx, dy, 18, 18);
+              if (rt > 0) using (var b = new SolidBrush(rc)) g.FillPie(b, dx, dy, 18, 18, -90, rt * 3.6f);
+              using (var b = new SolidBrush(Color.FromArgb(238, 18, 20, 27))) g.FillEllipse(b, dx + 4, dy + 4, 10, 10);
+              string rtTxt = rt + "%";
+              using (var b = new SolidBrush(rc)) g.DrawString(rtTxt, fTag, b, dx - 6 - g.MeasureString(rtTxt, fTag, 999, sf).Width, y + 11, sf);
+            }
 
             // clock + role
             string clock = act ? Clock(now - Num(data["startedAt"])) : "--:--";
@@ -407,20 +425,8 @@ static class Program {
               ? (statTxt.Length > 0 ? statTxt : "fresh record — no runs yet")
               : (data == null ? "connecting…" : ("roaming" + (Str(data["held"]).Length > 0 ? " · holding " + Str(data["held"]) : "")
                   + (statTxt.Length > 0 ? "  ·  " + statTxt : "")));
-            using (var b = new SolidBrush(Sub)) g.DrawString(sub, fBody, b, 17, y + 48, sf);
-            // survival donut — mini ring gauge pinned to the right of the record line
-            if (st != null && st["rate"] != null) {
-              long rt = Num(st["rate"]);
-              Color rc = rt >= 50 ? Green : Red;
-              string rtTxt = rt + "%";
-              float tx = w - 17 - g.MeasureString(rtTxt, fTag, 999, sf).Width;
-              using (var b = new SolidBrush(rc)) g.DrawString(rtTxt, fTag, b, tx, y + 51, sf);
-              float dx = tx - 22, dy = y + 49;
-              using (var b = new SolidBrush(Color.FromArgb(42, 255, 255, 255))) g.FillEllipse(b, dx, dy, 15, 15);
-              if (rt > 0) using (var b = new SolidBrush(rc)) g.FillPie(b, dx, dy, 15, 15, -90, rt * 3.6f);
-              using (var b = new SolidBrush(Color.FromArgb(238, 18, 20, 27))) g.FillEllipse(b, dx + 3.5f, dy + 3.5f, 8, 8);
-            }
-            int cy = y + 64;
+            using (var b = new SolidBrush(Sub)) g.DrawString(Trunc(sub, 58), fBody, b, 17, y + 48, sf);
+            int cy = y + 68;
 
             // hot/clean split — red fill = time carrying heat, rest is clean
             if (showHot) {
@@ -434,7 +440,7 @@ static class Program {
                 using (var b = new SolidBrush(Color.FromArgb(40, 255, 255, 255))) g.FillPath(b, path);
               using (var path = Round(17, cy + 9, Math.Max(4, (w - 34) * hf), 5, 2.5f))
                 using (var b = new SolidBrush(Color.FromArgb(220, Red))) g.FillPath(b, path);
-              cy += 18;
+              cy += 20;
             }
 
             // rank progress — XP bar + count toward next rank
@@ -447,7 +453,7 @@ static class Program {
                 using (var b = new SolidBrush(Color.FromArgb(40, 255, 255, 255))) g.FillPath(b, path);
               if (frac > 0) using (var path = Round(17, cy + 9, Math.Max(4, (w - 34) * frac), 5, 2.5f))
                 using (var b = new SolidBrush(Color.FromArgb(230, Gold))) g.FillPath(b, path);
-              cy += 22;
+              cy += 24;
             }
 
             // street intel — shard · players online
@@ -460,8 +466,8 @@ static class Program {
             if (td != null && Num(td["runs"]) > 0)
               ctx.Add(Num(td["runs"]) + " run" + (Num(td["runs"]) == 1 ? "" : "s") + " today · " + Clock(Num(td["sec"]) * 1000));
             if (ctx.Count > 0) {
-              using (var b = new SolidBrush(Sub)) g.DrawString(string.Join("   ·   ", ctx), fTag, b, 17, cy, sf);
-              cy += 16;
+              using (var b = new SolidBrush(Sub)) g.DrawString(Trunc(string.Join("   ·   ", ctx), 72), fTag, b, 17, cy + 2, sf);
+              cy += 18;
             }
 
             // last run strip — outcome-colored debrief line
@@ -479,12 +485,12 @@ static class Program {
               string lr = "LAST " + ocName + " · " + Clock(Num(lastRun["duration"]) * 1000)
                         + " · " + Num(lastRun["loot"]) + " LOOT · +" + Num(lastRun["xpGain"]) + "XP";
               if (Num(lastRun["streak"]) > 1) lr += " ×" + Num(lastRun["streak"]);
-              using (var b = new SolidBrush(ocC)) g.DrawString(lr, fTag, b, 17, cy, sf);
-              cy += 16;
+              using (var b = new SolidBrush(ocC)) g.DrawString(lr, fTag, b, 17, cy + 2, sf);
+              cy += 18;
             }
 
             // notifications — the few events that matter, latest on top
-            int ly = cy + 6;
+            int ly = cy + 8;
             if (lines.Length > 0) {
               using (var p = new Pen(Color.FromArgb(18, 255, 255, 255))) g.DrawLine(p, 16, ly, w - 20, ly);
               ly += 8;
@@ -497,15 +503,15 @@ static class Program {
                 using (var b = new SolidBrush(TagColor(ty))) g.DrawString(TagOf(ty), fTag, b, 17, ly + 3, sf);
                 using (var b = new SolidBrush(fresh ? Txt : Color.FromArgb(225, Txt))) g.DrawString(Trunc(Str(t["text"]), 58), fBody, b, 58, ly, sf);
                 using (var b = new SolidBrush(Sub)) g.DrawString(Ts(Num(t["t"])), fTag, b, w - 22, ly + 3, sfr);
-                ly += 20;
+                ly += 21;
               }
             }
             // footer — transient action note, else the hotkey legend
             if (hudNote != null && now < noteUntil)
-              using (var b = new SolidBrush(Gold)) g.DrawString(hudNote, fTag, b, 17, y + ch - 14, sf);
+              using (var b = new SolidBrush(Gold)) g.DrawString(hudNote, fTag, b, 17, y + ch - 16, sf);
             else
               using (var b = new SolidBrush(Sub))
-                g.DrawString("F8 click-through   ·   F9 hide   ·   F10 open app", fTag, b, 17, y + ch - 14, sf);
+                g.DrawString("F8 click-through   ·   F9 hide   ·   F10 open app", fTag, b, 17, y + ch - 16, sf);
           }
           y += ch + 8;
         }
