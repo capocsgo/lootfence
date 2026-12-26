@@ -150,8 +150,8 @@ static class Program {
 
     string hudNote; long noteUntil;
     void Note(string s) { hudNote = s; noteUntil = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 2600; }
-    // F10 — toggle the full app window in-game: visible → hide to tray,
-    // hidden → show + focus directly, not running → launch it.
+    // F10 — toggle the already-running app window: visible → hide, hidden → show.
+    // Never launches anything — if the app isn't up, there is nothing to show.
     static IntPtr AppHwnd() {
       try {
         string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LOOTFENCE", "app.hwnd");
@@ -162,25 +162,16 @@ static class Program {
     void ToggleApp() {
       IntPtr h = AppHwnd();
       if (h != IntPtr.Zero && !IsWindow(h)) h = IntPtr.Zero; // stale — app quit, hwnd file outlives it
-      if (h != IntPtr.Zero) {
-        if (IsWindowVisible(h)) { ShowWindow(h, 0 /*SW_HIDE*/); Note("LOOTFENCE HIDDEN"); return; }
-        ShowWindow(h, 5 /*SW_SHOW*/);
-        if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
-        // no foreground rights as a background app — a benign F24 key grants them
-        keybd_event(0x87, 0, 0, UIntPtr.Zero);
-        keybd_event(0x87, 0, 2 /*KEYEVENTF_KEYUP*/, UIntPtr.Zero);
-        SwitchToThisWindow(h, true);
-        SetForegroundWindow(h);
-        Note("LOOTFENCE SHOWN");
-        return;
-      }
-      // not running — launch it (single-instance self-focuses once up)
-      try {
-        string exe = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "LOOTFENCE.exe"));
-        if (File.Exists(exe)) { System.Diagnostics.Process.Start(exe); Note("OPENING LOOTFENCE"); return; }
-      } catch { }
-      try { System.Diagnostics.Process.Start("http://localhost:7474"); Note("OPENING LOOTFENCE IN BROWSER"); }
-      catch { Note("COULDN'T OPEN THE APP"); }
+      if (h == IntPtr.Zero) { Note("APP NOT RUNNING"); return; }
+      if (IsWindowVisible(h)) { ShowWindow(h, 0 /*SW_HIDE*/); Note("LOOTFENCE HIDDEN"); return; }
+      ShowWindow(h, 5 /*SW_SHOW*/);
+      if (IsIconic(h)) ShowWindow(h, 9 /*SW_RESTORE*/);
+      // no foreground rights as a background app — a benign F24 key grants them
+      keybd_event(0x87, 0, 0, UIntPtr.Zero);
+      keybd_event(0x87, 0, 2 /*KEYEVENTF_KEYUP*/, UIntPtr.Zero);
+      SwitchToThisWindow(h, true);
+      SetForegroundWindow(h);
+      Note("LOOTFENCE SHOWN");
     }
     void ToggleClick() {
       clickThrough = !clickThrough;
