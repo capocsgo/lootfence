@@ -1,0 +1,1 @@
+& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe' /target:winexe /out:overlay\lootfence-overlay.exe /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll,System.Web.Extensions.dll overlay\overlay.cs

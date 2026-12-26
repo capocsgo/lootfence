@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LOOTFENCE Overlay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#ff3b47; --gold:#ffc44d; --cyan:#38e1ff; --green:#5dd39e; --bg:rgba(8,10,14,.78); }
+  * { margin:0; box-sizing:border-box; }
+  body { background:transparent; color:#e8ecf2; font:12px 'JetBrains Mono',monospace;
+         overflow:hidden; -webkit-user-select:none; user-select:none; }
+  #hud { background:var(--bg); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.08);
+         border-left:3px solid var(--red); border-radius:8px; padding:8px 12px; max-width:340px; }
+  .row1 { display:flex; align-items:center; gap:10px; }
+  .role { font:700 15px 'Chakra Petch'; text-transform:uppercase; letter-spacing:.08em; color:var(--red); }
+  .rfor { font:600 10px 'Chakra Petch'; letter-spacing:.1em; color:#6b7385; text-transform:uppercase; }
+  .role.citizen{color:var(--cyan)} .role.cop{color:#7da4ff} .role.hubber,.role.settler,.role.prisoner{color:var(--gold)}
+  .st { color:#9aa3b2; font-size:11px; }
+  .dot { width:7px;height:7px;border-radius:50%;background:#3a4252;margin-left:auto;flex:none; }
+  .dot.live { background:var(--green); box-shadow:0 0 8px var(--green); animation:bl 2s infinite; }
+  @keyframes bl { 50%{opacity:.4} }
+  .row2 { display:flex; gap:14px; margin-top:6px; color:#b8c0cf; }
+  .row2 b { color:#fff; font-weight:600; }
+  .shard { margin-top:5px; font-size:10.5px; color:#6b7385; }
+  .shard b { color:var(--gold); font-weight:600; }
+  .rankline { display:flex; align-items:center; gap:8px; margin-top:6px; font:600 10px 'Chakra Petch'; letter-spacing:.08em; text-transform:uppercase; }
+  #rk { color:var(--gold); white-space:nowrap; }
+  .rkbar { flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .rkbar i { display:block; height:100%; background:var(--gold); transition:width .6s; }
+  #rkleft { color:#6b7385; white-space:nowrap; }
+  #lastrun { margin-top:5px; font:600 10px 'Chakra Petch'; letter-spacing:.08em; color:#8b93a5; text-transform:uppercase; }
+  #ticker { margin-top:7px; padding-top:6px; border-top:1px solid rgba(255,255,255,.06); max-height:64px; overflow:hidden; }
+  .ev { font-size:10.5px; color:#8b94a5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.55; }
+  .ev:first-child { color:#cfd6e2; }
+  .ev .t { color:#525a6b; margin-right:6px; }
+  /* timer pills — same glass system as the panel: gradient body, left accent, progress strip */
+  #timers { display:flex; flex-direction:column; gap:5px; }
+  .tpill { position:relative; display:flex; align-items:center; gap:7px;
+           background:linear-gradient(180deg, rgba(24,28,38,.92), rgba(12,15,21,.92));
+           border:1px solid rgba(255,255,255,.09); border-top-color:rgba(255,255,255,.16);
+           border-left:3px solid var(--kc, var(--cyan)); border-radius:7px;
+           padding:5px 9px 7px 9px; overflow:hidden; }
+  .tpill .tdot { width:7px; height:7px; border-radius:50%; background:var(--kc, var(--cyan)); flex:none;
+                 box-shadow:0 0 6px var(--kc, var(--cyan)); }
+  .tpill .tlabel { flex:1; font:700 9.5px 'Chakra Petch'; letter-spacing:.08em; text-transform:uppercase;
+                   color:var(--kc, var(--cyan)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tpill .ttime { font:700 13px 'Chakra Petch'; color:#fff; letter-spacing:.03em; }
+  .tpill .ttime.done { color:var(--gold); }
+  .tpill .tbar { position:absolute; left:5px; right:5px; bottom:3px; height:2.5px; border-radius:2px;
+                 background:rgba(255,255,255,.08); }
+  .tpill .tbar i { display:block; height:100%; border-radius:2px; background:var(--kc, var(--cyan)); opacity:.85; }
+  .tpill.urgent .ttime { color:var(--red); animation:bl 1s infinite; }
+  .brand { position:fixed; right:10px; bottom:8px; font:700 9px 'Chakra Petch'; letter-spacing:.2em; color:rgba(255,255,255,.14); }
+  /* timers-only strip: ?mode=timers */
+  body.tmode #hud { display:none; }
+  #tstack { display:none; flex-direction:column; gap:6px; }
+  body.tmode #tstack { display:flex; }
+  .tcard { background:var(--bg); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.08);
+           border-radius:8px; padding:8px 12px; min-width:190px; max-width:300px; }
+  .tcard .tt { font:700 10px 'Chakra Petch'; letter-spacing:.1em; text-transform:uppercase; color:#8b94a5; }
+  .tcard .ttime { font:700 20px 'Chakra Petch'; color:#fff; letter-spacing:.03em; }
+  .tcard.harvest { border-left:3px solid var(--green); }
+  .tcard.cargo { border-left:3px solid var(--gold); }
+  .tcard.cook { border-left:3px solid #9d7aff; }
+  .tcard.conflict, .tcard.custom { border-left:3px solid var(--cyan); }
+  .tcard.soon .ttime { color:var(--red); animation:bl 1s infinite; }
+  body.single #hud { display:none; }
+  body.single #tstack { display:flex; }
+  body.single .tcard { min-width:0; padding:10px 14px; }
+  body.single .tcard .ttime { font-size:28px; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="row1">
+    <span class="role" id="r">—</span><span class="rfor" id="rfor"></span>
+    <span class="st" id="st"></span>
+    <span class="dot" id="dot"></span>
+  </div>
+  <div class="row2">
+    <span>⏱ <b id="dur">—</b></span>
+    <span>◈ <b id="loot">0</b> loot</span>
+    <span>✦ <b id="items">0</b> items</span>
+    <span>☠ <b id="ko">0</b></span>
+  </div>
+  <div class="shard" id="shard"></div>
+  <div class="rankline"><span id="rk"></span><div class="rkbar"><i id="rkfill"></i></div><span id="rkleft"></span></div>
+  <div id="lastrun"></div>
+  <div id="timers" style="margin-top:6px"></div>
+  <div id="ticker"></div>
+</div>
+<div id="tstack"></div>
+<div class="brand">LOOTFENCE</div>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = s => { s|=0; return (s/3600|0)+':'+String(s%3600/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+let run = null, startTs = null, roleSince = 0;
+const Q = new URLSearchParams(location.search);
+if (Q.get('mode') === 'timers') document.body.classList.add('tmode');
+if (Q.get('timer')) document.body.classList.add('single');
+const nice = s => String(s).replace(/^hint_targetname_/,'').replace(/^(car|vehicle|use|open|inter)_/,'').replace(/_name$/,'')
+  .replace(/_(\d+|m\d+)$/,'').replace(/[_-]+/g,' ').trim().replace(/\b\w/g, c=>c.toUpperCase());
+const desc = ev => ({ role:`ROLE ${ev.from?ev.from+'→':''}${ev.role}`, state:`STATE ${ev.from?ev.from+'→':''}${ev.state}`,
+  item:`${ev.action==='take'?'TOOK':ev.action==='remove'?'STOWED':'SWITCHED'} ${nice(ev.item||'')}`, target:`USE ${nice(ev.target)}`,
+  party:ev.inParty?'PARTY JOINED':'PARTY LEFT', run:ev.text||'RUN', shard:`NODE ${ev.shard.region} ${ev.shard.kind}-${ev.shard.index}`,
+  net:ev.text||'NET', status:ev.text||'STATUS' }[ev.type] || ev.type);
+function push(ev) {
+  const t = $('#ticker'); const d = document.createElement('div'); d.className='ev';
+  d.innerHTML = `<span class="t">${new Date(ev.t).toLocaleTimeString('en-GB')}</span>${desc(ev)}`;
+  t.prepend(d); while (t.children.length > 4) t.lastChild.remove();
+}
+const ST_TXT = { 5: 'DOWN', 1: 'RESPAWN' };
+function paint() {
+  if (!run) return;
+  const r = $('#r'); r.textContent = run.role || 'IN GAME'; r.className = 'role ' + (run.role||'');
+  $('#st').textContent = ST_TXT[run.state] || '';
+  $('#loot').textContent = run.loot|0; $('#items').textContent = run.items|0; $('#ko').textContent = run.knockouts|0;
+  $('#shard').innerHTML = run.shard ? `wired: <b>${run.shard.region}</b> ${run.shard.kind} g${run.shard.group.replace(/^g/,'')}-${run.shard.index}` : '';
+}
+const OUTC = { escaped:['ESCAPED','#3ddc84'], arrested:['BUSTED','#ff3b47'], 'left the bay':['LEFT THE BAY','#38e1ff'], offline:['WENT DARK','#8b93a5'], wiped:['WIPED','#ff3b47'], downed:['DOWNED','#ff3b47'] };
+let hud = null;
+async function pollHud() {
+  try {
+    const d = await fetch('/api/hud').then(r => r.json());
+    hud = d; if (!run) run = {};
+    run.role = d.role; run.loot = d.loot; run.items = d.items; run.knockouts = d.downs;
+    run.shard = d.shard; roleSince = d.roleSince || roleSince;
+    startTs = d.active ? d.startedAt : null;
+    $('#dot').classList.toggle('live', !!d.live);
+    paint();
+    const x = d.xp || {};
+    $('#rk').textContent = x.rank || '';
+    $('#rkfill').style.width = Math.min(100, (x.nextAt ? (x.xp - x.base) / (x.nextAt - x.base) : 1) * 100) + '%';
+    $('#rkleft').textContent = x.nextAt ? `${x.xp}/${x.nextAt} XP` : `${x.xp} XP · MAX`;
+    const l = d.lastRun;
+    const oc = l && (OUTC[l.outcome] || [l.outcome.toUpperCase(), '#8b93a5']);
+    $('#lastrun').innerHTML = l ? `LAST <b style="color:${oc[1]}">${oc[0]}</b> · ${fmt(l.duration)} · ${l.loot} loot · ${l.items} items · +${l.xpGain||0}XP${l.streak > 1 ? ` · <b style="color:var(--gold)">streak ×${l.streak}</b>` : ''}` : '';
+  } catch {}
+}
+setInterval(pollHud, 3000); pollHud();
+const es = new EventSource('/api/stream');
+es.addEventListener('init', e => {
+  const d = JSON.parse(e.data); run = run || d.run || {}; if (d.roleSince) roleSince = d.roleSince;
+  $('#dot').classList.toggle('live', !!d.gameLive); (d.feed||[]).slice(-4).forEach(push); paint();
+});
+es.addEventListener('live', e => {
+  const ev = JSON.parse(e.data); push(ev); if (!run) run = {};
+  if (ev.type==='role') { run.role = ev.role; roleSince = ev.t; paint(); }
+  if (ev.type==='state') { run.state = ev.state; paint(); }
+});
+es.onerror = () => $('#dot').classList.remove('live');
+
+/* timers */
+let timers = [];
+const TICONS = { harvest:'🌿', cargo:'📦', cook:'⚗', conflict:'⚔', custom:'⏰' };
+const KINDC = { harvest:'#5dd39e', cargo:'#ffc44d', cook:'#9d7aff', conflict:'#38e1ff', custom:'#38e1ff' };
+function paintTimers() {
+  const live = timers.filter(t => t.up ? Date.now() - t.createdAt < 86400e3 : t.endsAt > Date.now());
+  $('#timers').innerHTML = live.slice(0, 3).map(t => {
+    const kc = KINDC[t.kind] || '#38e1ff';
+    if (t.up) {
+      return `<div class="tpill" style="--kc:${kc}"><span class="tdot"></span><span class="tlabel">${t.label}</span><span class="ttime">${fmt((Date.now()-t.createdAt)/1000)}</span><span class="tbar"><i style="width:100%"></i></span></div>`;
+    }
+    const left = t.endsAt - Date.now();
+    const total = Math.max(1, t.endsAt - (t.createdAt || t.endsAt - 900e3));
+    const frac = Math.max(0, Math.min(1, 1 - left / total));
+    const done = left <= 0;
+    return `<div class="tpill${!done && left < 60e3 ? ' urgent' : ''}" style="--kc:${done ? '#ffc44d' : kc}"><span class="tdot"></span><span class="tlabel">${t.label}</span><span class="ttime${done ? ' done' : ''}">${done ? 'DONE' : fmt(Math.max(0, left/1000))}</span><span class="tbar"><i style="width:${(frac*100).toFixed(1)}%"></i></span></div>`;
+  }).join('');
+  // dedicated strip: ?mode=timers shows every live timer as its own card,
+  // ?timer=<id> shows just that one — each can be pinned as a separate window
+  const only = Q.get('timer');
+  const list = only ? live.filter(t => t.id === only) : live;
+  $('#tstack').innerHTML = list.map(t => {
+    const left = t.endsAt - Date.now();
+    return `<div class="tcard ${t.kind} ${!t.up && left<60e3?'soon':''}">
+      <div class="tt">${TICONS[t.kind]||'⏰'} ${t.label}</div>
+      <div class="ttime">${t.up ? fmt((Date.now()-t.createdAt)/1000) : fmt(Math.max(0,left/1000))}</div></div>`;
+  }).join('') || (document.body.classList.contains('tmode')||document.body.classList.contains('single')
+      ? `<div class="tcard custom"><div class="tt">⏰ LOOTFENCE</div><div class="ttime" style="font-size:12px;color:#6b7385">no timers running</div></div>` : '');
+}
+es.addEventListener('run_end', () => { startTs = null; if (run) { run.active = false; run.state = null; } paint(); pollHud(); });
+es.addEventListener('timers', e => { timers = JSON.parse(e.data); paintTimers(); });
+fetch('/api/timers').then(r=>r.json()).then(d => { timers = d; paintTimers(); }).catch(()=>{});
+es.addEventListener('timer-done', e => { const t = JSON.parse(e.data); push({ t: Date.now(), type: 'run', text: '⏰ ' + t.label + ' — DONE' }); paintTimers(); });
+
+setInterval(() => {
+  $('#dur').textContent = startTs ? fmt((Date.now()-startTs)/1000) : '—';
+  $('#rfor').textContent = run && run.role && roleSince ? 'for ' + fmt((Date.now()-roleSince)/1000) : '';
+  paintTimers();
+}, 1000);
+</script>
+</body>
+</html>

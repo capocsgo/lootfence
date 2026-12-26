@@ -1,0 +1,17 @@
+{
+  "source": "Kefir help article via robrunstats.com/wiki/error-codes",
+  "codes": [
+    { "codes": "E-0101, E-0110", "meaning": "Cannot reach the server for configuration", "side": "Network or servers" },
+    { "codes": "E-0102", "meaning": "Data is being blocked, e.g. by guest Wi-Fi or antivirus", "side": "Your network" },
+    { "codes": "E-0124", "meaning": "Assets failed to load", "side": "Network or files" },
+    { "codes": "E-0201", "meaning": "Lost connection to the game server", "side": "Network or servers" },
+    { "codes": "E-0301, E-0302", "meaning": "Game version is out of date", "side": "Update the game" },
+    { "codes": "E-0303, E-0304", "meaning": "Game data is corrupt or does not match", "side": "Verify files" },
+    { "codes": "E-0401", "meaning": "Steam sign-in failed", "side": "Steam" },
+    { "codes": "E-0403, E-0404", "meaning": "Epic Online Services sign-in failed", "side": "Epic Online Services" },
+    { "codes": "E-0405", "meaning": "Steam is not responding", "side": "Steam" },
+    { "codes": "E-0501, E-0502", "meaning": "Easy Anti-Cheat is not running, is corrupted or is blocked", "side": "Your PC" },
+    { "codes": "E-0601", "meaning": "No keyboard and mouse found, e.g. remote desktop or cloud streaming", "side": "Your setup" },
+    { "codes": "E-0904", "meaning": "Unexpected internal error", "side": "The game" }
+  ]
+}

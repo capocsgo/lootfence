@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROB RUN status — via lootfence.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; box-sizing:border-box; }
+  body { background:#0a0c10; color:#e8ecf2; font:12px 'JetBrains Mono',monospace; padding:10px; }
+  #card { display:flex; align-items:center; gap:14px; border:1px solid rgba(255,255,255,.08);
+          border-radius:10px; padding:10px 14px; background:linear-gradient(135deg,#0d1017,#0a0c10); }
+  .pill { font:700 11px 'Chakra Petch'; letter-spacing:.1em; padding:4px 10px; border-radius:4px; }
+  .ok { background:rgba(93,211,158,.14); color:#5dd39e; }
+  .warn { background:rgba(255,59,71,.14); color:#ff3b47; }
+  .b { font:700 16px 'Chakra Petch'; }
+  .s { color:#6b7385; font-size:10.5px; }
+  a { color:#38e1ff; text-decoration:none; font-size:10px; margin-left:auto; }
+</style>
+</head>
+<body>
+<div id="card">
+  <div><div class="s">ROB RUN</div><span class="pill" id="st">…</span></div>
+  <div><div class="s">Players</div><div class="b" id="pl">—</div></div>
+  <div><div class="s">Next EU raid</div><div class="b" id="eu">—</div></div>
+  <div><div class="s">Next US raid</div><div class="b" id="us">—</div></div>
+  <a href="https://lootfence.com" target="_blank" rel="noopener">via lootfence.com</a>
+</div>
+<script>
+const hh = s => { s=Math.max(0,s|0); return (s/3600|0)+'h '+String(s%3600/60|0).padStart(2,'0')+'m'; };
+async function tick() {
+  try {
+    const [st, pl] = await Promise.all([
+      fetch('/api/status').then(r=>r.json()), fetch('/api/players').then(r=>r.json())]);
+    const p = $('#st'); p.textContent = (st.status?.label || '?').toUpperCase();
+    p.className = 'pill ' + (st.status?.cls === 'ok' ? 'ok' : 'warn');
+    $('#pl').textContent = pl.count ? pl.count.toLocaleString() : '—';
+    $('#eu').textContent = st.nextWipe?.eu ? 'T-' + hh((new Date(st.nextWipe.eu) - Date.now())/1e3) : '—';
+    $('#us').textContent = st.nextWipe?.us ? 'T-' + hh((new Date(st.nextWipe.us) - Date.now())/1e3) : '—';
+  } catch {}
+}
+const $ = s => document.querySelector(s);
+tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>

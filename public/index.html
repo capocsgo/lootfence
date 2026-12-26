@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LOOTFENCE — ROB RUN Companion</title>
+<meta name="theme-color" content="#0a0c10">
+<meta name="description" content="Free ROB RUN companion — auto run timers, harvest timers, item database, crew finder board, city intel, live overlay and bag scanner. No account needed.">
+<meta name="keywords" content="ROB RUN, rob run companion, rob run timers, rob run overlay, rob run item database, rob run crews, lootfence">
+<link rel="canonical" href="https://lootfence.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LOOTFENCE">
+<meta property="og:title" content="LOOTFENCE — free ROB RUN companion: timers, item DB, crews board">
+<meta property="og:description" content="Auto harvest timers, run reports, item price database, crew finder, city intel and live overlay for ROB RUN. Free, no account needed.">
+<meta property="og:url" content="https://lootfence.com/">
+<meta property="og:image" content="https://lootfence.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LOOTFENCE — free ROB RUN companion">
+<meta name="twitter:description" content="Auto timers, run reports, item DB, crews board, city intel, live overlay. Free, no account needed.">
+<meta name="twitter:image" content="https://lootfence.com/og-image.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LOOTFENCE","applicationCategory":"GameApplication","operatingSystem":"Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free companion app for ROB RUN — auto timers, run reports, item database, crew finder, city intel and live overlay.","url":"https://lootfence.com/"}
+</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.8-1.9-5.1-4.5-5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 12l6.5-6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8c0 3 1.6 5.3 4 6.7V20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.3c2.4-1.4 4-3.7 4-6.7a8 8 0 0 0-8-8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><circle cx="15" cy="10" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2.5m-11.5 0H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm2.5 6a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0zm7 0a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5m0 0l9-5m-9 5v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9l3-6zM3 9h18M9 3l3 6 3-6m-3 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-2 9-2s6 .5 9 2v6c0 5-4 9-9 9S3 17 3 12V6zm4 5a2 2 0 1 0 4 0c0-1.5-.9-2-2-2s-2 .5-2 2zm6 0a2 2 0 1 0 4 0c0-1.5-.9-2-2-2s-2 .5-2 2z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm15 4h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2M7 9h8M7 13h8M7 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-steam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.2 9.9L7 14.6m1.2 3a2.4 2.4 0 1 0 .8-4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 12H3m0 0l3-3m-3 3l3 3M14 8v8a1 1 0 0 1-1 1H8V7h5a1 1 0 0 1 1 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.5 10.5L20 2m-4 1l3 3m-6 0l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 5.6L3 17.6V21h3.4l5.7-5.7a4.5 4.5 0 0 0 5.6-6L14 13l-3-3 3.7-3.7z" fill="currentColor"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v3.5L4 16h16l-2-3.5V9a6 6 0 0 0-6-6zm-2.5 15a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-roul" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 9.5h.01M19 14.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 3v18M5 4h13l-3 4.5L18 13H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="app">
+
+  <nav id="nav">
+    <div class="brand">
+      <img class="brand-mark" src="/icon.svg" alt="">
+      <div><b>LOOTFENCE</b><span>ROB RUN companion</span></div>
+    </div>
+    <div class="nav-links">
+      <a href="#/city" data-route="city"><svg><use href="#i-radar"/></svg><span>City</span><kbd>1</kbd></a>
+      <a href="#/crews" data-route="crews"><svg><use href="#i-users"/></svg><span>Crews</span><kbd>2</kbd></a>
+      <a href="#/vault" data-route="vault"><svg><use href="#i-box"/></svg><span>Vault</span><kbd>3</kbd></a>
+      <a href="#/tools" data-route="tools"><svg><use href="#i-tool"/></svg><span>Tools</span><kbd>4</kbd></a>
+      <a href="#/wire" data-route="wire"><svg><use href="#i-news"/></svg><span>Wire</span><kbd>5</kbd></a>
+      <a href="#/rank" data-route="rank"><svg><use href="#i-target"/></svg><span>Rank</span><kbd>6</kbd></a>
+      <a href="#/profile" data-route="profile"><svg><use href="#i-mask"/></svg><span>Profile</span><kbd>7</kbd></a>
+    </div>
+    <div class="nav-foot">
+      <div id="plan-chip"></div>
+      <div id="user-chip"></div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <header id="topbar">
+      <div class="tb-seg"><svg class="tb-ic"><use href="#i-users"/></svg><div class="tb-tx"><label>In city</label><b id="tb-players">—</b></div></div>
+      <div class="tb-seg"><svg class="tb-ic"><use href="#i-pulse"/></svg><div class="tb-tx"><label>Network</label><b id="tb-status" class="pill">—</b></div></div>
+      <div class="tb-seg"><svg class="tb-ic"><use href="#i-flag"/></svg><div class="tb-tx"><label>EU wipe</label><b id="tb-wipe-eu" class="mono">—</b></div></div>
+      <div class="tb-seg"><svg class="tb-ic"><use href="#i-flag"/></svg><div class="tb-tx"><label>US wipe</label><b id="tb-wipe-us" class="mono">—</b></div></div>
+      <div class="tb-seg"><svg class="tb-ic"><use href="#i-bolt"/></svg><div class="tb-tx"><label>ROB RUN</label><b id="tb-game" class="pill dim">OFFLINE</b></div></div>
+    </header>
+
+    <section id="view-city" class="view"></section>
+    <section id="view-crews" class="view"></section>
+    <section id="view-vault" class="view"></section>
+    <section id="view-tools" class="view"></section>
+    <section id="view-wire" class="view"></section>
+    <section id="view-rank" class="view"></section>
+    <section id="view-profile" class="view"></section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts"></div>
+<div id="palette" class="hidden"><div class="pal-box">
+  <input id="pal-q" placeholder="Jump to… items, keys, sets, pages" autocomplete="off">
+  <div id="pal-list"></div>
+</div></div>
+
+<script src="/vendor/icon-index.js"></script>
+<script src="/vendor/iconscan.js"></script>
+<script src="/vendor/finder-grid.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
