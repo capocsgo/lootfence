@@ -105,6 +105,7 @@ static class Program {
                             Txt = Color.FromArgb(240, 236, 243),
                             Dim = Color.FromArgb(140, 148, 158),
                             Faint = Color.FromArgb(84, 96, 108),
+                            Sub = Color.FromArgb(195, 222, 227, 236),
                             Red = Color.FromArgb(255, 59, 71),
                             Green = Color.FromArgb(93, 211, 158),
                             Gold = Color.FromArgb(255, 196, 77);
@@ -124,6 +125,7 @@ static class Program {
       };
       tray.ContextMenuStrip.Items.Add("Click-through  (F8)", null, (s, e) => ToggleClick());
       tray.ContextMenuStrip.Items.Add("Hide / show  (F9)", null, (s, e) => { Visible = !Visible; });
+      tray.ContextMenuStrip.Items.Add("Open app  (F10)", null, (s, e) => OpenApp());
       tray.ContextMenuStrip.Items.Add(new ToolStripSeparator());
       tray.ContextMenuStrip.Items.Add("Exit", null, (s, e) => Close());
       tray.DoubleClick += (s, e) => ToggleClick();
@@ -133,6 +135,7 @@ static class Program {
         SetWindowLong(Handle, GWL_EXSTYLE, ex | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
         if (!RegisterHotKey(Handle, 1, 0, (uint)Keys.F8)) Program.Log("hotkey F8 failed — taken by another app");
         if (!RegisterHotKey(Handle, 2, 0, (uint)Keys.F9)) Program.Log("hotkey F9 failed — taken by another app");
+        if (!RegisterHotKey(Handle, 3, 0, (uint)Keys.F10)) Program.Log("hotkey F10 failed — taken by another app");
         pump.Interval = 200; pump.Tick += Tick; pump.Start();
         Fetch(); Redraw();
       };
@@ -140,6 +143,16 @@ static class Program {
 
     string hudNote; long noteUntil;
     void Note(string s) { hudNote = s; noteUntil = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 2600; }
+    // F10 — raise the full app. The launcher is single-instance, so re-starting
+    // it just focuses the window that is already open; browser is the fallback.
+    void OpenApp() {
+      try {
+        string exe = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "LOOTFENCE.exe"));
+        if (File.Exists(exe)) { System.Diagnostics.Process.Start(exe); Note("OPENING LOOTFENCE"); return; }
+      } catch { }
+      try { System.Diagnostics.Process.Start("http://localhost:7474"); Note("OPENING LOOTFENCE IN BROWSER"); }
+      catch { Note("COULDN'T OPEN THE APP"); }
+    }
     void ToggleClick() {
       clickThrough = !clickThrough;
       if (clickThrough) manualPos = false; // re-anchoring to the right edge resumes
@@ -324,14 +337,14 @@ static class Program {
           Glass(g, 4, y, w - 8, ch, 12, live ? Color.FromArgb(120, roleC) : Color.FromArgb(90, Faint));
 
           if (proLock) {
-            using (var b = new SolidBrush(Color.FromArgb(110, Faint))) g.DrawString("L O O T F E N C E", fTiny, b, 18, y + 10, sf);
+            using (var b = new SolidBrush(Sub)) g.DrawString("L O O T F E N C E", fTiny, b, 18, y + 10, sf);
             Pill(g, w - 62, y + 8, "PRO", fTag, Gold, sf);
             using (var b = new SolidBrush(Gold)) g.DrawString("In-game HUD is a PRO feature", fMid, b, 18, y + 34, sf);
             using (var b = new SolidBrush(Dim)) g.DrawString("Activate a key or start the trial —", fBody, b, 18, y + 64, sf);
             using (var b = new SolidBrush(Dim)) g.DrawString("app → sidebar → GET PRO", fBody, b, 18, y + 84, sf);
           } else {
             // header
-            using (var b = new SolidBrush(Color.FromArgb(110, Faint))) g.DrawString("L O O T F E N C E", fTiny, b, 18, y + 9, sf);
+            using (var b = new SolidBrush(Sub)) g.DrawString("L O O T F E N C E", fTiny, b, 18, y + 9, sf);
             using (var b = new SolidBrush(live ? Green : Dim)) { g.FillEllipse(b, w - 24, y + 10, 8, 8);
               if (live) { using (var p = new Pen(Color.FromArgb(60, Green))) g.DrawEllipse(p, w - 27, y + 7, 14, 14); } }
 
@@ -353,14 +366,7 @@ static class Program {
             var xpD = xpDat;
             if (xpD != null && Str(xpD["rank"]).Length > 0) {
               RankPill(g, px, y + 27, Str(xpD["rank"]).ToUpper(), fTag, Gold, sf);
-              px += g.MeasureString(Str(xpD["rank"]).ToUpper(), fTag, 999, sf).Width + 18;
-            }
-            // survival rate pill — green when you're ahead, red when the bay is winning
-            if (st != null && st["rate"] != null) {
-              long rt = Num(st["rate"]);
-              string rtTxt = rt + "% SURV";
-              Pill(g, px, y + 27, rtTxt, fTag, rt >= 50 ? Green : Red, sf);
-              px += g.MeasureString(rtTxt, fTag, 999, sf).Width + 18;
+              px += g.MeasureString(Str(xpD["rank"]).ToUpper(), fTag, 999, sf).Width + 36; // RankPill is text+30 wide + gap
             }
             // survival record — runs, rate, streak (more useful than loot/item counts)
             string statTxt = "";
@@ -372,7 +378,19 @@ static class Program {
               ? (statTxt.Length > 0 ? statTxt : "fresh record — no runs yet")
               : (data == null ? "connecting…" : ("roaming" + (Str(data["held"]).Length > 0 ? " · holding " + Str(data["held"]) : "")
                   + (statTxt.Length > 0 ? "  ·  " + statTxt : "")));
-            using (var b = new SolidBrush(Dim)) g.DrawString(sub, fBody, b, 17, y + 48, sf);
+            using (var b = new SolidBrush(Sub)) g.DrawString(sub, fBody, b, 17, y + 48, sf);
+            // survival donut — mini ring gauge pinned to the right of the record line
+            if (st != null && st["rate"] != null) {
+              long rt = Num(st["rate"]);
+              Color rc = rt >= 50 ? Green : Red;
+              string rtTxt = rt + "%";
+              float tx = w - 17 - g.MeasureString(rtTxt, fTag, 999, sf).Width;
+              using (var b = new SolidBrush(rc)) g.DrawString(rtTxt, fTag, b, tx, y + 51, sf);
+              float dx = tx - 22, dy = y + 49;
+              using (var b = new SolidBrush(Color.FromArgb(42, 255, 255, 255))) g.FillEllipse(b, dx, dy, 15, 15);
+              if (rt > 0) using (var b = new SolidBrush(rc)) g.FillPie(b, dx, dy, 15, 15, -90, rt * 3.6f);
+              using (var b = new SolidBrush(Color.FromArgb(238, 18, 20, 27))) g.FillEllipse(b, dx + 3.5f, dy + 3.5f, 8, 8);
+            }
             int cy = y + 64;
 
             // hot/clean split — red fill = time carrying heat, rest is clean
@@ -413,7 +431,7 @@ static class Program {
             if (td != null && Num(td["runs"]) > 0)
               ctx.Add(Num(td["runs"]) + " run" + (Num(td["runs"]) == 1 ? "" : "s") + " today · " + Clock(Num(td["sec"]) * 1000));
             if (ctx.Count > 0) {
-              using (var b = new SolidBrush(Color.FromArgb(120, Faint))) g.DrawString(string.Join("   ·   ", ctx), fTag, b, 17, cy, sf);
+              using (var b = new SolidBrush(Sub)) g.DrawString(string.Join("   ·   ", ctx), fTag, b, 17, cy, sf);
               cy += 16;
             }
 
@@ -449,7 +467,7 @@ static class Program {
                   using (var b = new SolidBrush(Color.FromArgb(26, TagColor(ty)))) g.FillPath(b, path);
                 using (var b = new SolidBrush(TagColor(ty))) g.DrawString(TagOf(ty), fTag, b, 17, ly + 3, sf);
                 using (var b = new SolidBrush(fresh ? Txt : Color.FromArgb(225, Txt))) g.DrawString(Trunc(Str(t["text"]), 58), fBody, b, 58, ly, sf);
-                using (var b = new SolidBrush(Color.FromArgb(90, Faint))) g.DrawString(Ts(Num(t["t"])), fTag, b, w - 22, ly + 3, sfr);
+                using (var b = new SolidBrush(Sub)) g.DrawString(Ts(Num(t["t"])), fTag, b, w - 22, ly + 3, sfr);
                 ly += 20;
               }
             }
@@ -457,8 +475,8 @@ static class Program {
             if (hudNote != null && now < noteUntil)
               using (var b = new SolidBrush(Gold)) g.DrawString(hudNote, fTag, b, 17, y + ch - 14, sf);
             else
-              using (var b = new SolidBrush(Color.FromArgb(70, Faint)))
-                g.DrawString("F8 click-through   ·   F9 hide   ·   tray icon for more", fTag, b, 17, y + ch - 14, sf);
+              using (var b = new SolidBrush(Sub))
+                g.DrawString("F8 click-through   ·   F9 hide   ·   F10 open app", fTag, b, 17, y + ch - 14, sf);
           }
           y += ch + 8;
         }
@@ -550,6 +568,7 @@ static class Program {
       if (m.Msg == WM_HOTKEY) {
         if (m.WParam.ToInt32() == 1) ToggleClick();
         if (m.WParam.ToInt32() == 2) Visible = !Visible;
+        if (m.WParam.ToInt32() == 3) OpenApp();
       } else if (m.Msg == 0x84 && !clickThrough) { // WM_NCHITTEST — whole surface drags
         base.WndProc(ref m);
         if (m.Result.ToInt32() == 1) m.Result = new IntPtr(2);
@@ -560,7 +579,7 @@ static class Program {
       base.WndProc(ref m);
     }
     protected override void OnFormClosed(FormClosedEventArgs e) {
-      UnregisterHotKey(Handle, 1); UnregisterHotKey(Handle, 2);
+      UnregisterHotKey(Handle, 1); UnregisterHotKey(Handle, 2); UnregisterHotKey(Handle, 3);
       pump.Stop(); tray.Visible = false; tray.Dispose();
       base.OnFormClosed(e);
     }
