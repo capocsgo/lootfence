@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using System.IO;
 
 static class Program {
   public static void Log(string m) {
@@ -115,8 +116,10 @@ static class Program {
       SetStyle(ControlStyles.SupportsTransparentBackColor, true);
       BackColor = Color.Black;
 
+      Icon trayIco = SystemIcons.Application;
+      try { string p = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "icon.ico"); if (File.Exists(p)) trayIco = new Icon(p); } catch {}
       tray = new NotifyIcon {
-        Icon = SystemIcons.Application, Text = "LOOTFENCE HUD", Visible = true,
+        Icon = trayIco, Text = "LOOTFENCE HUD", Visible = true,
         ContextMenuStrip = new ContextMenuStrip()
       };
       tray.ContextMenuStrip.Items.Add("Click-through  (F8)", null, (s, e) => ToggleClick());
